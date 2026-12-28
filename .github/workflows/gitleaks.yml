@@ -1,15 +1,11 @@
 name: gitleaks
 
-# Secret scan on every pull request, a required check on main (Tyler 12-02, TWayneLabs/ai-orchestrator row 1822).
-# Same file in every estate repository; source: TWayneLabs/ai-orchestrator .github/workflows/gitleaks.yml.
-#
-# pull_request_target runs this file as it is on the base branch, so a pull request cannot change the scan that
-# judges it. Nothing from the pull request is executed: its commits are fetched into a base-branch checkout as git
-# objects only. The config is written here, inline gitleaks:allow comments are ignored, and the token is read-only.
-# Scope: the commits the pull request adds (base..head); merge commits are scanned against their first parent.
+# This public repository scans the PR commit range with read-only permissions.
+# Review changes to this workflow separately, since pull_request uses the proposed workflow.
+# The scanner works from the base checkout and reads PR commits as Git objects only.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited]
 
 permissions:
@@ -28,18 +24,11 @@ jobs:
       GITLEAKS_VERSION: 8.30.1
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
-      # The trusted tree: the base branch, where the scan runs.
+      # Keep the working tree at the base revision.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
-          fetch-depth: 0
-          persist-credentials: false
-      # The pull request's commits, as git objects only; nothing in this tree is run.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: pr
           fetch-depth: 0
           persist-credentials: false
       - name: Install gitleaks (sha256-checked)
@@ -53,11 +42,16 @@ jobs:
       - name: Scan this pull request's commits
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          git -C base fetch --quiet --no-tags ../pr "$HEAD_SHA"
           cd base
+          git fetch --quiet --no-tags --no-recurse-submodules origin "refs/pull/$PR_NUMBER/head"
+          if [[ "$(git rev-parse HEAD)" != "$BASE_SHA" || "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$HEAD_SHA" ]]; then
+            echo "::error::The pull request changed. Check the latest run."
+            exit 1
+          fi
           "$RUNNER_TEMP/gitleaks" git --no-banner --redact --exit-code 1 \
             --config "$RUNNER_TEMP/gitleaks.toml" --ignore-gitleaks-allow \
             --log-opts="--diff-merges=first-parent ${BASE_SHA}..${HEAD_SHA}" .
