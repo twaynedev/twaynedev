@@ -4,22 +4,24 @@
   <img alt="Tyler Wayne Sanford · AI systems and enterprise security · Phoenix, Arizona" src="assets/header-light.svg" width="100%">
 </picture>
 
-I’m **Tyler Sanford**, based in Phoenix, Arizona. I spent five years in enterprise cybersecurity sales helping customers evaluate software. The question I learned to ask in a proof of concept was simple. **What would have to go wrong for you to lose trust in this system?**
+I’m **Tyler Sanford**, based in Phoenix, Arizona. I spent five years in enterprise cybersecurity sales helping customers evaluate software. That experience shapes how I test AI systems. **What would make a customer lose trust in the result?**
 
 Today I build AI workflows on self-hosted infrastructure. I define the tests, coding agents write much of the code, and I review the results. I’m interested in **AI infrastructure sales and solutions engineering**.
 
 ## Can a fresh agent pick up where another stopped?
 
-Imagine a worker updates a report and then stops before confirming the update. A replacement gets the same assignment. How does it know whether to write again?
+Imagine a worker writes a report and then stops before confirming the update. A replacement gets the same assignment. How does it know whether to write again?
 
-In an offline [T3 Code](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18) trial, the thread and assignment survived a server restart. With no model connected, I couldn’t verify a completed task. I tested what happens when a second process repeats a completed write.
+In an offline [T3 Code](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18) trial, the thread and assignment survived a server restart. With no model connected, I couldn’t verify a completed task.
+
+In a separate Python experiment, I tested what happens when a second process repeats a completed write.
 
 | Two attempts at one local job | Result |
 | --- | --- |
 | Append on every attempt | Two entries |
 | Create once, then check the existing contents | One entry |
 
-This small test covers sequential retries on a local filesystem. Concurrent workers, interrupted writes and delivery to a customer are separate tests.
+This small test covers sequential retries on a local filesystem. I haven’t tested concurrent workers, interrupted writes or external delivery here.
 
 <details>
 <summary>Reproduce the retry test with Python 3</summary>
