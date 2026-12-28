@@ -1,67 +1,49 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg">
-  <img alt="Tyler Wayne Sanford · AI systems and enterprise security · Phoenix, Arizona" src="assets/header-light.svg" width="100%">
+  <img alt="Tyler Sanford · Enterprise security and AI infrastructure · Phoenix, Arizona" src="assets/header-light.svg" width="100%">
 </picture>
 
-I’m **Tyler Sanford**, based in Phoenix, Arizona. I spent five years in enterprise cybersecurity sales helping customers evaluate software. That experience shapes how I test AI systems. **What would make a customer lose trust in the result?**
+I’m Tyler Sanford. I spent five years in enterprise cybersecurity sales helping customers decide whether software would work in their environment. Today I run an AI lab and build **Full Count Factory**, a system for coordinating coding agents across repositories. I design the experiments, use coding agents to implement them, and review the results.
 
-Today I build AI workflows on self-hosted infrastructure. I define the tests, coding agents write much of the code, and I review the results. I’m interested in **AI infrastructure sales and solutions engineering**.
+**Phoenix, Arizona** · Open to remote enterprise sales and solutions engineering roles · [Connect on LinkedIn](https://www.linkedin.com/in/tylersanford/)
 
-## Can a fresh agent pick up where another stopped?
+## Would you buy the faster coding agent?
 
-Imagine a worker writes a report and then stops before confirming the update. A replacement gets the same assignment. How does it know whether to write again?
+One configuration took a median of **15.8 seconds** per task. It failed all four code changes.
 
-In an offline [T3 Code](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18) trial, the thread and assignment survived a server restart. With no model connected, I couldn’t verify a completed task.
+I tested 11 model and harness combinations on the same 17 tasks. The mix included code changes, documentation, issue triage, queue management and pull request summaries. Here are three of the configurations I compared.
 
-In a separate Python experiment, I tested what happens when a second process repeats a completed write.
+| Harness | Local model | All tasks passed | Code changes passed | Median time |
+| --- | --- | ---: | ---: | ---: |
+| Codex | gpt-oss 20B | 4/17 | 0/4 | 15.8 s |
+| Claude Code | gpt-oss 20B | 12/17 | 3/4 | 47.2 s |
+| Codex | Qwen3.8 27B | 12/17 | 3/4 | 68.5 s |
 
-| Two attempts at one local job | Result |
-| --- | --- |
-| Append on every attempt | Two entries |
-| Create once, then check the existing contents | One entry |
-
-This small test covers sequential retries on a local filesystem. I haven’t tested concurrent workers, interrupted writes or external delivery here.
+The four failed code changes took 42 to 165 seconds each. A team buying a tool for engineering work could easily miss that in the overall median. In a customer trial, I’d ask the team to pick the tasks that matter most and agree on what counts as a pass before timing anything.
 
 <details>
-<summary>Reproduce the retry test with Python 3</summary>
+<summary>How I scored the 187 attempts and what I could verify</summary>
 
-Each attempt runs in a fresh process. The first process finishes its write. The second receives the same job with no completion record beyond the file itself. The temporary directory is removed when the test exits.
+Each configuration ran each task once. A pass required a clean exit and a task-specific check. Pull request summaries also went through blind review. One documentation result for each Codex row above was unverifiable and earned no credit. Times include failed attempts.
 
-```python
-from pathlib import Path
-from subprocess import run
-from sys import executable
-from tempfile import TemporaryDirectory
-
-worker = """
-import sys
-from pathlib import Path
-report = Path(sys.argv[1])
-try:
-    with report.open(sys.argv[2]) as f:
-        f.write('job-42 completed\\n')
-except FileExistsError:
-    if report.read_text() != 'job-42 completed\\n':
-        raise
-"""
-
-with TemporaryDirectory() as folder:
-    for mode in ("a", "x"):
-        path = Path(folder) / mode
-        for attempt in range(2):
-            run([executable, "-I", "-c", worker, path, mode], check=True)
-        print(mode, len(path.read_text().splitlines()))
-```
-
-Expected output is `a 2` and `x 1`.
+The archived study retained enough output to recheck 85 of 187 grades. All 85 matched. The other 102 couldn’t be replayed. I’d repeat the comparison on the customer’s own workload before recommending a tool.
 
 </details>
 
-Next I’m testing whether a new coding agent can recover the correct task from a written handoff, verify the existing result and avoid repeating the work.
+## Faster generation saved two seconds on a 32K prompt
 
-## More work
+I enabled multi-token prediction on a 24 GB RTX 3090 running Qwen3.8 27B with llama.cpp. Generation rose from **34.6 to 64.2 tokens per second**. With the longer prompt, the server still spent about 28 seconds reading the input.
 
-**What belongs in a public repository?** This profile has a [Python check](https://github.com/twaynedev/twaynedev/blob/main/scripts/public_gate.py) for internal hostnames and storage paths. Its [tests](https://github.com/twaynedev/twaynedev/blob/main/tests/test_public_gate.py) cover unreadable files, symlinks and whether an error message reveals the text it flagged. [Review the merged change](https://github.com/twaynedev/twaynedev/pull/14).
+| Input length | Prediction off | Prediction on | Total time saved |
+| --- | ---: | ---: | ---: |
+| 8,192 tokens | 12.17 s | 9.77 s | 19.7% |
+| 32,768 tokens | 34.18 s | 32.10 s | 6.1% |
 
-**Where did the CI minutes go?** In a private project, I combined small GitHub Actions jobs into one job per workflow. In October 2026, one workflow went from 18 Linux-equivalent minutes per run to 0.67–1.33 for most commits. About 28% of commits touched macOS files and still cost more.
+These are median request times from three uncached runs per setting, using one stream and 256 output tokens. Before buying more compute, I’d test whether a shorter prompt preserves answer quality. That’s where most of the time went on the longer request.
+
+## Code you can inspect
+
+This profile’s publication check looks for private infrastructure references. One of its tests checks whether an error message can leak the very text it flagged.
+
+[Read the Python check](scripts/public_gate.py) · [Inspect the tests](tests/test_public_gate.py) · [Review the merged change](https://github.com/twaynedev/twaynedev/pull/14)
