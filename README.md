@@ -1,34 +1,49 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg">
-  <img alt="Tyler Wayne" src="assets/header-light.svg">
+  <img alt="Tyler Sanford · Enterprise security and AI infrastructure · Phoenix, Arizona" src="assets/header-light.svg" width="100%">
 </picture>
 
-I build and run AI agent systems on self-hosted infrastructure, and measure before I decide. I work under the [AITactician](https://github.com/AITactician) name.
+I’m Tyler Sanford. I spent five years in enterprise cybersecurity sales helping customers decide whether software would work in their environment. Today I run an AI lab and build **Full Count Factory**, a system for coordinating coding agents across repositories. I design the experiments, use coding agents to implement them, and review the results.
 
-## Recent measured work
+**Phoenix, Arizona** · Open to remote enterprise sales and solutions engineering roles · [Connect on LinkedIn](https://www.linkedin.com/in/tylersanford/)
 
-These results are from October 2026, and each is marked where it is an estimate. The full problem, decision, evaluation and number for each is on the [AITactician page](https://github.com/AITactician).
+## Would you buy the faster coding agent?
 
-- **CI bill:** GitHub Actions overage was $21.55 in October through the 22nd. Merging many small jobs into one job per workflow cut one workflow from $0.108 a run (18 Linux-equivalent minutes) to 0.67–1.33 on most commits. About 28% of commits, those touching macOS files, still cost more. Estimated monthly use now fits the free 3,000 minutes.
-- **Security scanning:** Semgrep matched 1 of 15 CodeQL alerts, so the write-up names that gap. The paid tier costs about $49 per committer per month. The free baseline costs $0 extra.
-- **Agent web search:** 2,021 searches in 4.27 days. Five providers on 20 queries, and no pairwise gap was significant, so availability and price chose the route. About $10 a month, an estimate.
+One configuration took a median of **15.8 seconds** per task. It failed all four code changes.
 
-## How I work
+I tested 11 model and harness combinations on the same 17 tasks. The mix included code changes, documentation, issue triage, queue management and pull request summaries. Here are three of the configurations I compared.
 
-```mermaid
-flowchart LR
-    A[Plan] --> B[Agents write the change]
-    B --> C[Signed commit, secret scan, required checks]
-    C --> D[Review and merge]
-    D --> E[Receipt with the measured result]
-```
+| Harness | Local model | All tasks passed | Code changes passed | Median time |
+| --- | --- | ---: | ---: | ---: |
+| Codex | gpt-oss 20B | 4/17 | 0/4 | 15.8 s |
+| Claude Code | gpt-oss 20B | 12/17 | 3/4 | 47.2 s |
+| Codex | Qwen3.8 27B | 12/17 | 3/4 | 68.5 s |
 
-Agents write most of the code. Every change goes through the same gates, and each piece of work leaves a receipt with what was measured and what was not.
+The four failed code changes took 42 to 165 seconds each. A team buying a tool for engineering work could easily miss that in the overall median. In a customer trial, I’d ask the team to pick the tasks that matter most and agree on what counts as a pass before timing anything.
 
-## Where the work lives
+<details>
+<summary>How I scored the 187 attempts and what I could verify</summary>
 
-Most of my code is private. I publish write-ups first and fresh public extracts only after a secret and personal-data check.
+Each configuration ran each task once. A pass required a clean exit and a task-specific check. Pull request summaries also went through blind review. One documentation result for each Codex row above was unverifiable and earned no credit. Times include failed attempts.
 
-- [AITactician](https://github.com/AITactician): case studies
-- [TWayneLabs](https://github.com/TWayneLabs): infrastructure as code for the lab
+The archived study retained enough output to recheck 85 of 187 grades. All 85 matched. The other 102 couldn’t be replayed. I’d repeat the comparison on the customer’s own workload before recommending a tool.
+
+</details>
+
+## Faster generation saved two seconds on a 32K prompt
+
+I enabled multi-token prediction on a 24 GB RTX 3090 running Qwen3.8 27B with llama.cpp. Generation rose from **34.6 to 64.2 tokens per second**. With the longer prompt, the server still spent about 28 seconds reading the input.
+
+| Input length | Prediction off | Prediction on | Total time saved |
+| --- | ---: | ---: | ---: |
+| 8,192 tokens | 12.17 s | 9.77 s | 19.7% |
+| 32,768 tokens | 34.18 s | 32.10 s | 6.1% |
+
+These are median request times from three uncached runs per setting, using one stream and 256 output tokens. Before buying more compute, I’d test whether a shorter prompt preserves answer quality. That’s where most of the time went on the longer request.
+
+## Code you can inspect
+
+This profile’s publication check looks for private infrastructure references. One of its tests checks whether an error message can leak the very text it flagged.
+
+[Read the Python check](scripts/public_gate.py) · [Inspect the tests](tests/test_public_gate.py) · [Review the merged change](https://github.com/twaynedev/twaynedev/pull/14)
