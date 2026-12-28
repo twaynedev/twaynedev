@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="160" viewBox="0 0 1280 160" role="img" aria-label="Tyler Wayne">
-  <rect width="1280" height="160" fill="#ffffff"/>
-  <rect x="0" y="156" width="1280" height="4" fill="#0969da"/>
-  <text x="48" y="94" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#1f2328">Tyler Wayne</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 248" width="1280" height="248" role="img" aria-label="Tyler Wayne Sanford — AI systems and enterprise security">
+  <rect width="1280" height="248" rx="18" fill="#f2f7f5"/>
+  <g fill="none" stroke="#bed6d0" stroke-width="2">
+    <path d="M790 0 1038 248M878 0 1126 248M966 0 1214 248M1054 0 1280 226M1142 0 1280 138M1230 0 1280 50"/>
+    <path d="M790 248 1038 0M878 248 1126 0M966 248 1214 0M1054 248 1280 22M1142 248 1280 110M1230 248 1280 198"/>
+  </g>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <path stroke="#c34f1b" stroke-width="6" d="M58 51H105"/>
+    <text x="123" y="59" font-size="21" font-weight="700" letter-spacing="4" fill="#006956">PHOENIX  /  AZ</text>
+    <text x="54" y="140" fill="#102c3a" font-weight="700" font-size="69" letter-spacing="-2">Tyler Wayne Sanford</text>
+    <text x="58" y="196" fill="#006956" font-size="31" font-weight="500">AI systems &amp; enterprise security</text>
+  </g>
+  <path d="M1046 210 958 122 1046 34 1134 122Z" stroke="#006956" fill="#f2f7f5" stroke-width="5"/>
+  <path d="M958 122H1046V34M1046 122l44 44 44-44" fill="none" stroke="#006956" stroke-width="4"/>
+  <g fill="#006956"><circle cx="958" cy="122" r="10"/><circle cx="1046" cy="34" r="10"/><circle cx="1134" cy="122" r="10"/></g>
+  <circle cx="1046" cy="122" r="13" fill="#c34f1b"/>
+  <path d="M1033 196h26v17l-13 10-13-10z" fill="#c34f1b"/>
 </svg>
